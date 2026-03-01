@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alter - Your Future Self</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+        h1 {
+            text-align: center; font-size: 2.5rem; margin-bottom: 10px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .subtitle { text-align: center; color: #a0a0a0; margin-bottom: 40px; }
+        .setup-section {
+            background: rgba(255,255,255,0.05); border-radius: 20px;
+            padding: 30px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .setup-section h2 { margin-bottom: 15px; color: #e94560; }
+        .quote {
+            font-style: italic; color: #b0b0b0; margin-bottom: 20px;
+            padding-left: 20px; border-left: 3px solid #e94560;
+        }
+        .input-group { margin-bottom: 20px; position: relative; }
+        label { display: block; margin-bottom: 8px; color: #e0e0e0; font-weight: 500; }
+        input[type="text"], textarea {
+            width: 100%; padding: 15px; padding-right: 50px;
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;
+            background: rgba(0,0,0,0.3); color: #fff; font-size: 16px; font-family: inherit;
+        }
+        textarea { min-height: 100px; resize: vertical; }
+        input:focus, textarea:focus { outline: none; border-color: #e94560; }
+        .hint { font-size: 13px; color: #808080; margin-top: 5px; }
+        button {
+            background: linear-gradient(90deg, #e94560, #ff6b6b); color: white;
+            border: none; padding: 15px 40px; font-size: 16px; border-radius: 30px;
+            cursor: pointer; display: block; margin: 30px auto 0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .choice-buttons { display: flex; gap: 15px; justify-content: center; margin-top: 20px; }
+        .choice-buttons button { margin: 0; flex: 1; max-width: 200px; }
+        .secondary-btn { background: transparent; border: 2px solid #e94560; }
+        .question-card {
+            background: rgba(0,0,0,0.2); border-radius: 15px;
+            padding: 25px; margin-bottom: 20px; border-left: 4px solid #e94560;
+        }
+        .question-number { color: #e94560; font-weight: bold; margin-bottom: 10px; }
+        .question-text { font-size: 1.1rem; margin-bottom: 15px; line-height: 1.5; }
+        .progress-bar {
+            height: 4px; background: rgba(255,255,255,0.1);
+            border-radius: 2px; margin-bottom: 30px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: linear-gradient(90deg, #e94560, #ff6b6b);
+            transition: width 0.3s;
+        }
+        .chat-section {
+            display: none; background: rgba(255,255,255,0.05);
+            border-radius: 20px; padding: 30px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .future-self-header {
+            text-align: center; padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;
+        }
+        .future-self-avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+        }
+        .future-self-name { font-size: 1.3rem; font-weight: 600; }
+        .future-self-traits { color: #a0a0a0; font-size: 14px; margin-top: 5px; }
+        .chat-messages {
+            min-height: 300px; max-height: 400px;
+            overflow-y: auto; padding: 20px 0;
+        }
+        .message { margin-bottom: 20px; display: flex; gap: 12px; }
+        .message.user { flex-direction: row-reverse; }
+        .message-avatar {
+            width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .message.user .message-avatar { background: rgba(255,255,255,0.2); }
+        .message.ai .message-avatar { background: linear-gradient(135deg, #e94560, #ff6b6b); }
+        .message-content {
+            background: rgba(255,255,255,0.1); padding: 15px 20px;
+            border-radius: 20px; max-width: 75%; line-height: 1.6;
+            white-space: pre-wrap; position: relative;
+        }
+        .message.user .message-content { background: rgba(233, 69, 96, 0.3); }
+        .message-actions {
+            position: absolute; bottom: -25px; right: 0;
+            display: flex; gap: 5px;
+        }
+        .icon-btn {
+            width: 22px; height: 22px; border-radius: 50%; border: none;
+            background: rgba(255,255,255,0.2); color: #fff; font-size: 11px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            padding: 0; margin: 0;
+        }
+        .icon-btn:hover { background: #e94560; }
+        .chat-input-area {
+            display: flex; gap: 10px; padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1); align-items: center;
+        }
+        .chat-input {
+            flex: 1; padding: 15px 20px;
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 30px;
+            background: rgba(0,0,0,0.3); color: #fff; font-size: 16px;
+        }
+        .chat-input:focus { outline: none; border-color: #e94560; }
+        .mic-btn, .send-btn {
+            width: 50px; height: 50px; border-radius: 50%; border: none;
+            color: white; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+        .mic-btn { background: rgba(255,255,255,0.2); }
+        .mic-btn:hover { background: #e94560; }
+        .mic-btn.recording { background: #ff3333; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .send-btn { background: linear-gradient(90deg, #e94560, #ff6b6b); }
+        .voice-input-wrapper { position: relative; width: 100%; }
+        .voice-hint { font-size: 12px; color: #808080; text-align: center; margin-top: 8px; }
+        .typing { display: flex; gap: 5px; padding: 15px 20px; }
+        .typing-dot { width: 8px; height: 8px; background: #e94560; border-radius: 50%; animation: typing 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+        .reset-btn {
+            background: transparent; border: 1px solid rgba(255,255,255,0.3);
+            color: #a0a0a0; padding: 10px 20px; font-size: 14px; margin-top: 20px;
+        }
+        .reset-btn:hover { border-color: #e94560; color: #e94560; }
+        .error-message { color: #ff6b6b; font-size: 13px; margin-top: 10px; text-align: center; }
+        .hidden { display: none !important; }
+        .voice-input-container { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        .voice-btn {
+            width: 45px; height: 45px; border-radius: 50%; border: 2px solid #e94560;
+            background: transparent; color: #e94560; font-size: 1.3rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .voice-btn:hover { background: rgba(233, 69, 96, 0.2); }
+        .voice-btn.recording { background: #e94560; color: white; animation: pulse 1.5s infinite; }
+        .voice-status { font-size: 14px; color: #e94560; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🪨 Alter</h1>
+        <p class="subtitle">Talk to your future self</p>
+        
+        <div class="setup-section" id="choiceSection">
+            <h2>Define Your Future Self</h2>
+            <p class="quote">"If you want a specific outcome in life, you must have the lifestyle that creates that outcome long before you reach it."</p>
+            <p style="text-align: center; margin-bottom: 10px; color: #e0e0e0;">How would you like to describe who you're becoming?</p>
+            <div class="choice-buttons">
+                <button onclick="showDirectInput()">I'll write/speak it</button>
+                <button class="secondary-btn" onclick="startGuidedQuestions()">Ask me questions</button>
+            </div>
+        </div>
+        
+        <div class="setup-section hidden" id="directSection">
+            <h2>Tell Me About Your Future Self</h2>
+            <p class="hint" style="text-align: center; margin-bottom: 20px;">💡 You can type or tap the 🎤 to speak your answers</p>
+            
+            <div class="input-group">
+                <label>What's their name?</label>
+                <input type="text" id="futureName" placeholder="e.g., Future YQ, Successful YQ">
+                <div class="voice-input-container">
+                    <button class="voice-btn" onclick="startVoiceInput('futureName')">🎤</button>
+                    <span class="voice-status" id="status_futureName">Tap to speak</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Who are they 3 years from now?</label>
+                <textarea id="futureTraits" rows="3" placeholder="e.g., Confident General Manager who leads with empathy..."></textarea>
+                <div class="voice-input-container">
+                    <button class="voice-btn" onclick="startVoiceInput('futureTraits')">🎤</button>
+                    <span class="voice-status" id="status_futureTraits">Tap to speak</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>What does a typical day look like?</label>
+                <textarea id="futureDay" rows="3" placeholder="e.g., They wake up at 6am energized..."></textarea>
+                <div class="voice-input-container">
+                    <button class="voice-btn" onclick="startVoiceInput('futureDay')">🎤</button>
+                    <span class="voice-status" id="status_futureDay">Tap to speak</span>
+                </div>
+            </div>
+            
+            <button onclick="createFromDirect()">Create My Future Self</button>
+            <button class="reset-btn" onclick="goBack()" style="margin-top: 15px;">← Back</button>
+        </div>
+        
+        <div class="setup-section hidden" id="guidedSection">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+            </div>
+            <div id="questionContainer"></div>
+            <button class="reset-btn" onclick="goBack()">← Start Over</button>
+        </div>
+        
+        <div class="setup-section hidden" id="reviewSection">
+            <h2>Your Future Self</h2>
+            <div style="background: rgba(0,0,0,0.2); border-radius: 15px; padding: 25px; margin-bottom: 20px;">
+                <h3 style="color: #e94560; margin-bottom: 15px;" id="reviewName"></h3>
+                <p style="margin-bottom: 15px; line-height: 1.6;" id="reviewTraits"></p>
+                <p style="color: #a0a0a0; font-style: italic;" id="reviewDay"></p>
+            </div>
+            <button onclick="confirmAndCreate()">Yes, This Is Who I'm Becoming</button>
+            <button class="reset-btn" onclick="editResponses()" style="margin-top: 15px;">Edit</button>
+        </div>
+        
+        <div class="chat-section" id="chatSection">
+            <div class="future-self-header">
+                <div class="future-self-avatar">✨</div>
+                <div class="future-self-name" id="displayName">Your Future Self</div>
+                <div class="future-self-traits" id="displayTraits"></div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="message-avatar">✨</div>
+                    <div class="message-content">I'm here. I've already become who you're becoming.
+
+When you're confused, stressed, or facing a hard decision — ask me. I'll tell you what I'd do in your situation.
+
+What's on your mind?
+                        <div class="message-actions">
+                            <button class="icon-btn" onclick="speakText(this)" title="Read aloud">🔊</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="userInput" placeholder="Ask me anything... (or tap 🎤)" onkeypress="handleKeyPress(event)">
+                <button class="mic-btn" id="micBtn" onclick="toggleVoiceInput()">🎤</button>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">→</button>
+            </div>
+            <div class="voice-hint" id="voiceHint">Tap 🎤 to speak your question</div>
+            <div id="errorMessage" class="error-message"></div>
+            <button class="reset-btn" onclick="resetApp()">Start Over</button>
+        </div>
+    </div>
+
+    <script>
+        const userId = 'user_' + Math.random().toString(36).substr(2, 9);
+        let futureSelf = { name: '', traits: '', day: '' };
+        let currentQuestion = 0, answers = {};
+        let recognition = null, isRecording = false, currentVoiceField = null;
+        
+        // Load saved data on startup
+        function loadSavedData() {
+            const saved = localStorage.getItem('alter_futureSelf');
+            if (saved) {
+                futureSelf = JSON.parse(saved);
+                // Skip to chat if we have a complete profile
+                if (futureSelf.name && futureSelf.traits) {
+                    document.getElementById('choiceSection').classList.add('hidden');
+                    document.getElementById('displayName').textContent = futureSelf.name;
+                    document.getElementById('displayTraits').textContent = futureSelf.traits.substring(0, 80) + '...';
+                    document.getElementById('chatSection').style.display = 'block';
+                }
+            }
+            // Also restore answers if in middle of guided flow
+            const savedAnswers = localStorage.getItem('alter_answers');
+            if (savedAnswers) {
+                answers = JSON.parse(savedAnswers);
+            }
+        }
+        
+        function saveFutureSelf() {
+            localStorage.setItem('alter_futureSelf', JSON.stringify(futureSelf));
+        }
+        
+        function saveAnswers() {
+            localStorage.setItem('alter_answers', JSON.stringify(answers));
+        }
+        
+        function clearSavedData() {
+            localStorage.removeItem('alter_futureSelf');
+            localStorage.removeItem('alter_answers');
+        }
+        
+        // Speech Recognition Setup
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false; // Single utterance mode - cleaner results
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+            
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                let interimTranscript = '';
+                
+                for (let i = 0; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript = transcript; // Only take final, not cumulative
+                    } else {
+                        interimTranscript = transcript;
+                    }
+                }
+                
+                if (currentVoiceField) {
+                    const el = document.getElementById(currentVoiceField);
+                    if (finalTranscript) {
+                        // Only add final transcript once
+                        el.value = (el.value ? el.value + ' ' : '') + finalTranscript;
+                        document.getElementById('status_' + currentVoiceField).textContent = 'Added! Tap 🎤 to add more';
+                        stopVoiceInput();
+                    } else if (interimTranscript) {
+                        document.getElementById('status_' + currentVoiceField).textContent = 'Listening: ' + interimTranscript;
+                    }
+                } else {
+                    const input = document.getElementById('userInput');
+                    if (finalTranscript) {
+                        input.value = finalTranscript;
+                        document.getElementById('voiceHint').textContent = 'Press → to send';
+                        stopVoiceInput();
+                    } else if (interimTranscript) {
+                        input.value = interimTranscript;
+                        document.getElementById('voiceHint').textContent = 'Listening...';
+                    }
+                }
+            };
+            
+            recognition.onerror = (e) => { console.error(e.error); stopVoiceInput(); };
+            recognition.onend = () => { stopVoiceInput(); };
+        }
+        
+        function startVoiceInput(fieldId) {
+            if (!recognition) { alert('Voice not supported. Try Chrome/Safari.'); return; }
+            if (isRecording && currentVoiceField === fieldId) { stopVoiceInput(); return; }
+            stopVoiceInput();
+            currentVoiceField = fieldId;
+            isRecording = true;
+            document.querySelectorAll('.voice-btn').forEach(btn => btn.classList.remove('recording'));
+            event.target.classList.add('recording');
+            document.getElementById('status_' + fieldId).textContent = 'Listening...';
+            recognition.start();
+        }
+        
+        function toggleVoiceInput() {
+            if (!recognition) { alert('Voice not supported. Try Chrome/Safari.'); return; }
+            if (isRecording && !currentVoiceField) { stopVoiceInput(); }
+            else {
+                stopVoiceInput();
+                currentVoiceField = null;
+                isRecording = true;
+                document.getElementById('micBtn').classList.add('recording');
+                document.getElementById('voiceHint').textContent = 'Listening...';
+                recognition.start();
+            }
+        }
+        
+        function stopVoiceInput() {
+            isRecording = false;
+            currentVoiceField = null;
+            document.querySelectorAll('.voice-btn, .mic-btn').forEach(btn => btn.classList.remove('recording'));
+            if (recognition) recognition.stop();
+        }
+        
+        // Text to Speech
+        function speakText(btn) {
+            if (!window.speechSynthesis) {
+                // Silently ignore if not supported - don't show annoying alert
+                console.log('Speech synthesis not supported');
+                btn.style.display = 'none'; // Hide the button since it won't work
+                return;
+            }
+            const contentDiv = btn.closest('.message-content');
+            const text = contentDiv.childNodes[0].textContent.trim();
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1; utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        // Hide speaker buttons on browsers that don't support TTS
+        function checkSpeechSupport() {
+            if (!window.speechSynthesis) {
+                document.querySelectorAll('.icon-btn').forEach(btn => {
+                    if (btn.textContent === '🔊') btn.style.display = 'none';
+                });
+            }
+        }
+        
+        const questions = [
+            { id: 'vision', text: "In 3 years, you wake up feeling genuinely excited about your life. What does that day look like?" },
+            { id: 'work', text: "What kind of work are you doing? What impact are you having?" },
+            { id: 'relationships', text: "How do you show up for the people you love in 3 years?" },
+            { id: 'conflict', text: "How does your future self handle tense situations?" },
+            { id: 'health', text: "How does your body feel in 3 years?" },
+            { id: 'money', text: "What's your relationship with money?" },
+            { id: 'growth', text: "What are you still learning?" },
+            { id: 'joy', text: "What brings you genuine joy?" },
+            { id: 'obstacle', text: "What have you figured out that worried you before?" },
+            { id: 'essence', text: "In one sentence, who is this person?" }
+        ];
+        
+        function showDirectInput() {
+            document.getElementById('choiceSection').classList.add('hidden');
+            document.getElementById('directSection').classList.remove('hidden');
+        }
+        
+        function startGuidedQuestions() {
+            document.getElementById('choiceSection').classList.add('hidden');
+            document.getElementById('guidedSection').classList.remove('hidden');
+            currentQuestion = 0; answers = {}; showQuestion();
+        }
+        
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('progressFill').style.width = ((currentQuestion + 1) / questions.length) * 100 + '%';
+            document.getElementById('questionContainer').innerHTML = `
+                <div class="question-card">
+                    <div class="question-number">Question ${currentQuestion + 1} of ${questions.length}</div>
+                    <div class="question-text">${q.text}</div>
+                    <textarea id="answer_${q.id}" rows="4">${answers[q.id] || ''}</textarea>
+                    <div class="voice-input-container">
+                        <button class="voice-btn" onclick="startVoiceInput('answer_${q.id}')">🎤</button>
+                        <span class="voice-status" id="status_answer_${q.id}">Tap to speak</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    ${currentQuestion > 0 ? '<button class="secondary-btn" onclick="prevQuestion()" style="margin: 0;">← Back</button>' : ''}
+                    <button onclick="nextQuestion()" style="margin: 0;">${currentQuestion < questions.length - 1 ? 'Next →' : 'See Future Self →'}</button>
+                </div>
+            `;
+        }
+        
+        function nextQuestion() {
+            const q = questions[currentQuestion];
+            const ans = document.getElementById(`answer_${q.id}`).value.trim();
+            if (!ans) { alert('Just a few words is fine'); return; }
+            answers[q.id] = ans;
+            saveAnswers(); // Persist progress
+            if (currentQuestion < questions.length - 1) { currentQuestion++; showQuestion(); }
+            else generateFutureSelfFromAnswers();
+        }
+        
+        function prevQuestion() {
+            const q = questions[currentQuestion];
+            answers[q.id] = document.getElementById(`answer_${q.id}`).value;
+            currentQuestion--; showQuestion();
+        }
+        
+        function generateFutureSelfFromAnswers() {
+            futureSelf.name = answers.essence || 'Your Future Self';
+            const traits = [];
+            if (answers.vision) traits.push('Living with purpose');
+            if (answers.work) traits.push('Doing meaningful work');
+            if (answers.relationships) traits.push('Deeply connected');
+            if (answers.conflict) traits.push('Handles pressure with wisdom');
+            futureSelf.traits = traits.join('. ') + '. ' + (answers.essence || '');
+            futureSelf.day = (answers.vision || '') + (answers.joy ? ' Joy: ' + answers.joy : '');
+            showReview();
+        }
+        
+        function showReview() {
+            document.getElementById('guidedSection').classList.add('hidden');
+            document.getElementById('reviewSection').classList.remove('hidden');
+            document.getElementById('reviewName').textContent = futureSelf.name;
+            document.getElementById('reviewTraits').textContent = futureSelf.traits;
+            document.getElementById('reviewDay').textContent = futureSelf.day;
+        }
+        
+        function editResponses() {
+            document.getElementById('reviewSection').classList.add('hidden');
+            document.getElementById('directSection').classList.remove('hidden');
+            document.getElementById('futureName').value = futureSelf.name;
+            document.getElementById('futureTraits').value = futureSelf.traits;
+            document.getElementById('futureDay').value = futureSelf.day;
+        }
+        
+        function goBack() {
+            ['directSection', 'guidedSection', 'reviewSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('choiceSection').classList.remove('hidden');
+        }
+        
+        function createFromDirect() {
+            futureSelf.name = document.getElementById('futureName').value || 'Your Future Self';
+            futureSelf.traits = document.getElementById('futureTraits').value;
+            futureSelf.day = document.getElementById('futureDay').value;
+            if (!futureSelf.traits) { alert('Please describe your future self'); return; }
+            confirmAndCreate();
+        }
+        
+        function confirmAndCreate() {
+            ['directSection', 'reviewSection', 'choiceSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('displayName').textContent = futureSelf.name;
+            document.getElementById('displayTraits').textContent = futureSelf.traits.substring(0, 80) + '...';
+            document.getElementById('chatSection').style.display = 'block';
+            saveFutureSelf(); // Persist to localStorage
+        }
+        
+        function handleKeyPress(event) { if (event.key === 'Enter') sendMessage(); }
+        
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const msg = input.value.trim();
+            if (!msg) return;
+            
+            input.disabled = true; sendBtn.disabled = true;
+            document.getElementById('errorMessage').textContent = '';
+            addMessage(msg, 'user');
+            input.value = '';
+            showTyping();
+            
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: msg, userId: userId, futureSelf: futureSelf })
+                });
+                const data = await res.json();
+                hideTyping();
+                if (data.error) {
+                    document.getElementById('errorMessage').textContent = 'Error. Using fallback.';
+                    addMessage(data.fallback || "I'm having trouble. Try again.", 'ai');
+                } else {
+                    addMessage(data.response, 'ai');
+                }
+            } catch (err) {
+                hideTyping();
+                document.getElementById('errorMessage').textContent = 'Connection error.';
+            } finally {
+                input.disabled = false; sendBtn.disabled = false; input.focus();
+            }
+        }
+        
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            const avatar = sender === 'user' ? '👤' : '✨';
+            const actions = sender === 'ai' ? '<div class="message-actions"><button class="icon-btn" onclick="speakText(this)" title="Read aloud">🔊</button></div>' : '';
+            div.innerHTML = `<div class="message-avatar">${avatar}</div><div class="message-content">${escapeHtml(text)}${actions}</div>`;
+            document.getElementById('chatMessages').appendChild(div);
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+            checkSpeechSupport(); // Hide speaker if not supported
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'message ai typing-indicator';
+            div.innerHTML = '<div class="message-avatar">✨</div><div class="message-content typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+            document.getElementById('chatMessages').appendChild(div);
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+        
+        function hideTyping() {
+            const el = document.querySelector('.typing-indicator');
+            if (el) el.remove();
+        }
+        
+        async function resetApp() {
+            if (confirm('Start over? This will clear your saved future self.')) {
+                try { await fetch('/api/reset', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({userId}) }); } catch(e){}
+                clearSavedData();
+                location.reload();
+            }
+        }
+        
+        // Load saved data when page loads
+        loadSavedData();
+        checkSpeechSupport();
+    </script>
+</body>
+</html>
