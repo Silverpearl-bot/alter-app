@@ -92,9 +92,9 @@
         .message.user .message-avatar { background: rgba(255,255,255,0.2); }
         .message.ai .message-avatar { background: linear-gradient(135deg, #e94560, #ff6b6b); }
         .message-content {
-            background: rgba(255,255,255,0.1); padding: 15px 20px;
-            border-radius: 20px; max-width: 75%; line-height: 1.6;
-            white-space: pre-wrap; position: relative;
+            background: rgba(255,255,255,0.1); padding: 20px 25px;
+            border-radius: 20px; max-width: 80%; line-height: 1.6;
+            white-space: pre-wrap; position: relative; font-size: 16px;
         }
         .message.user .message-content { background: rgba(233, 69, 96, 0.3); }
         .message-actions {
@@ -109,19 +109,24 @@
         }
         .icon-btn:hover { background: #e94560; }
         .chat-input-area {
-            display: flex; gap: 10px; padding-top: 20px;
+            display: flex; gap: 15px; padding: 25px 10px 10px;
             border-top: 1px solid rgba(255,255,255,0.1); align-items: center;
         }
         .chat-input {
-            flex: 1; padding: 15px 20px;
-            border: 1px solid rgba(255,255,255,0.2); border-radius: 30px;
-            background: rgba(0,0,0,0.3); color: #fff; font-size: 16px;
+            flex: 1; padding: 20px 25px;
+            border: 2px solid rgba(233, 69, 96, 0.5); border-radius: 30px;
+            background: rgba(0,0,0,0.5); color: #fff; font-size: 20px;
+            min-height: 60px; font-weight: 500;
+        }
+        .chat-input::placeholder {
+            color: rgba(255,255,255,0.6);
+            font-size: 18px;
         }
         .chat-input:focus { outline: none; border-color: #e94560; }
         .mic-btn, .send-btn {
-            width: 50px; height: 50px; border-radius: 50%; border: none;
+            width: 60px; height: 60px; border-radius: 50%; border: none;
             color: white; cursor: pointer; display: flex;
-            align-items: center; justify-content: center; font-size: 1.2rem;
+            align-items: center; justify-content: center; font-size: 1.4rem;
             transition: all 0.2s;
         }
         .mic-btn { background: rgba(255,255,255,0.2); }
@@ -168,6 +173,7 @@
                 <button onclick="showDirectInput()">I'll write/speak it</button>
                 <button class="secondary-btn" onclick="startGuidedQuestions()">Ask me questions</button>
             </div>
+            <div id="profilePicker"></div>
         </div>
         
         <div class="setup-section hidden" id="directSection">
@@ -253,7 +259,15 @@ What's on your mind?
             </div>
             <div class="voice-hint" id="voiceHint">Tap 🎤 to speak your question</div>
             <div id="errorMessage" class="error-message"></div>
-            <button class="reset-btn" onclick="resetApp()">Start Over</button>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                <button class="reset-btn" onclick="resetApp()">Start Over</button>
+                <button class="reset-btn" onclick="showSaveProfileDialog()" style="border-color: #4CAF50; color: #4CAF50;">💾 Save Profile</button>
+            </div>
+            <div id="saveProfileDialog" style="display: none; margin-top: 15px; text-align: center;">
+                <input type="text" id="profileNameInput" placeholder="Name this profile..." style="padding: 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; width: 200px;">
+                <button onclick="saveCurrentProfile()" style="margin: 10px 5px; padding: 10px 20px; display: inline-block;">Save</button>
+                <button onclick="hideSaveProfileDialog()" class="secondary-btn" style="margin: 10px 5px; padding: 10px 20px; display: inline-block;">Cancel</button>
+            </div>
         </div>
     </div>
 
@@ -263,19 +277,46 @@ What's on your mind?
         let currentQuestion = 0, answers = {};
         let recognition = null, isRecording = false, currentVoiceField = null;
         
+        // Profile management
+        function getSavedProfiles() {
+            const profiles = localStorage.getItem('alter_profiles');
+            return profiles ? JSON.parse(profiles) : [];
+        }
+        
+        function saveProfile(profile) {
+            let profiles = getSavedProfiles();
+            // Check if profile with same name exists, update it
+            const existingIndex = profiles.findIndex(p => p.name === profile.name);
+            if (existingIndex >= 0) {
+                profiles[existingIndex] = profile;
+            } else {
+                profiles.push(profile);
+            }
+            localStorage.setItem('alter_profiles', JSON.stringify(profiles));
+            // Also set as current
+            localStorage.setItem('alter_futureSelf', JSON.stringify(futureSelf));
+        }
+        
         // Load saved data on startup
         function loadSavedData() {
+            // First check for saved profiles list
+            const profiles = getSavedProfiles();
+            
+            // Also check for legacy single profile
             const saved = localStorage.getItem('alter_futureSelf');
             if (saved) {
                 futureSelf = JSON.parse(saved);
-                // Skip to chat if we have a complete profile
-                if (futureSelf.name && futureSelf.traits) {
-                    document.getElementById('choiceSection').classList.add('hidden');
-                    document.getElementById('displayName').textContent = futureSelf.name;
-                    document.getElementById('displayTraits').textContent = futureSelf.traits.substring(0, 80) + '...';
-                    document.getElementById('chatSection').style.display = 'block';
+                // Migrate to profiles if not already there
+                if (futureSelf.name && !profiles.find(p => p.name === futureSelf.name)) {
+                    saveProfile({...futureSelf});
                 }
             }
+            
+            // Show profile picker if we have profiles
+            if (profiles.length > 0) {
+                showProfilePicker(profiles);
+            }
+            
             // Also restore answers if in middle of guided flow
             const savedAnswers = localStorage.getItem('alter_answers');
             if (savedAnswers) {
@@ -283,8 +324,43 @@ What's on your mind?
             }
         }
         
+        function showProfilePicker(profiles) {
+            const container = document.getElementById('profilePicker');
+            if (!container || profiles.length === 0) return;
+            
+            let html = '<div style="margin: 30px 0; padding: 25px; background: rgba(233, 69, 96, 0.1); border-radius: 15px; border: 2px solid rgba(233, 69, 96, 0.3);">';
+            html += '<h3 style="color: #e94560; margin-bottom: 20px; text-align: center; font-size: 1.2rem;">👤 Continue with a saved future self:</h3>';
+            html += '<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">';
+            
+            profiles.forEach(profile => {
+                const name = profile.name || 'Unnamed Profile';
+                const traits = profile.traits ? profile.traits.substring(0, 50) + '...' : '';
+                html += `<button onclick="selectProfile('${name.replace(/'/g, "\\'")}')" style="margin: 0; padding: 15px 25px; font-size: 16px; background: rgba(233, 69, 96, 0.2); border: 2px solid #e94560; color: #fff; border-radius: 25px; cursor: pointer; text-align: left; min-width: 200px;">`;
+                html += `<strong style="display: block; color: #e94560; margin-bottom: 5px;">${name}</strong>`;
+                html += `<span style="font-size: 13px; color: #aaa;">${traits}</span>`;
+                html += `</button>`;
+            });
+            
+            html += '</div></div>';
+            container.innerHTML = html;
+        }
+        
+        function selectProfile(profileName) {
+            const profiles = getSavedProfiles();
+            const profile = profiles.find(p => p.name === profileName);
+            if (profile) {
+                futureSelf = profile;
+                localStorage.setItem('alter_futureSelf', JSON.stringify(futureSelf));
+                document.getElementById('choiceSection').classList.add('hidden');
+                document.getElementById('displayName').textContent = futureSelf.name;
+                document.getElementById('displayTraits').textContent = futureSelf.traits.substring(0, 80) + '...';
+                document.getElementById('chatSection').style.display = 'block';
+            }
+        }
+        
         function saveFutureSelf() {
             localStorage.setItem('alter_futureSelf', JSON.stringify(futureSelf));
+            saveProfile(futureSelf);
         }
         
         function saveAnswers() {
@@ -294,6 +370,7 @@ What's on your mind?
         function clearSavedData() {
             localStorage.removeItem('alter_futureSelf');
             localStorage.removeItem('alter_answers');
+            // Don't clear all profiles, just reset current
         }
         
         // Speech Recognition Setup
@@ -577,11 +654,34 @@ What's on your mind?
         }
         
         async function resetApp() {
-            if (confirm('Start over? This will clear your saved future self.')) {
+            if (confirm('Start over?')) {
                 try { await fetch('/api/reset', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({userId}) }); } catch(e){}
                 clearSavedData();
                 location.reload();
             }
+        }
+        
+        function showSaveProfileDialog() {
+            document.getElementById('saveProfileDialog').style.display = 'block';
+            document.getElementById('profileNameInput').value = futureSelf.name || '';
+            document.getElementById('profileNameInput').focus();
+        }
+        
+        function hideSaveProfileDialog() {
+            document.getElementById('saveProfileDialog').style.display = 'none';
+        }
+        
+        function saveCurrentProfile() {
+            const name = document.getElementById('profileNameInput').value.trim();
+            if (!name) {
+                alert('Please enter a name for this profile');
+                return;
+            }
+            futureSelf.name = name;
+            saveProfile(futureSelf);
+            document.getElementById('displayName').textContent = name;
+            hideSaveProfileDialog();
+            alert('Profile saved!');
         }
         
         // Load saved data when page loads
