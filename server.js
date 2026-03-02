@@ -4,15 +4,15 @@ const path = require('path');
 const app = express();
 const port = 3000;
 
-// OpenAI API Key - from environment variable
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+// Google Gemini API Key
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || 'AIzaSyD0d9jK1eQrLObUymSBjoxw7jZPvRbLnY4';
 
 // Store conversations per user
 const conversations = new Map();
 
 // Rate limiting
 const lastRequestTime = new Map();
-const MIN_DELAY_MS = 2000; // 2 seconds between requests (OpenAI is more generous)
+const MIN_DELAY_MS = 4000; // 4 seconds between requests
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -82,7 +82,6 @@ INSTEAD:
 - Make them feel less alone
 - Keep it short and real`;
 
-
     try {
         // Get or create conversation history
         if (!conversations.has(userId)) {
@@ -90,35 +89,45 @@ INSTEAD:
         }
         const history = conversations.get(userId);
         
-        // Build messages array
-        const messages = [
-            { role: 'system', content: systemPrompt },
-            ...history.map(h => ({ role: h.role === 'user' ? 'user' : 'assistant', content: h.text })),
-            { role: 'user', content: message }
+        // Build contents array for Gemini
+        const contents = [
+            { role: 'user', parts: [{ text: systemPrompt + '\n\nRemember: You ARE this person. Talk like yourself.' }] },
+            { role: 'model', parts: [{ text: "I'm here. I've already become who you're becoming." }] }
         ];
         
-        // Call OpenAI API
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        // Add conversation history
+        history.forEach(h => {
+            contents.push({
+                role: h.role === 'user' ? 'user' : 'model',
+                parts: [{ text: h.text }]
+            });
+        });
+        
+        // Add current message
+        contents.push({ role: 'user', parts: [{ text: message }] });
+        
+        // Call Gemini API
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${OPENAI_API_KEY}`
+                'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                model: 'gpt-4o',
-                messages: messages,
-                temperature: 0.8,
-                max_tokens: 500
+                contents: contents,
+                generationConfig: {
+                    temperature: 0.8,
+                    maxOutputTokens: 500
+                }
             })
         });
         
         if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.error?.message || 'OpenAI API error');
+            throw new Error(error.error?.message || 'Gemini API error');
         }
         
         const data = await response.json();
-        const aiResponse = data.choices[0].message.content;
+        const aiResponse = data.candidates[0].content.parts[0].text;
         
         // Store in history
         history.push({ role: 'user', text: message });
@@ -130,7 +139,7 @@ INSTEAD:
         res.json({ response: aiResponse });
         
     } catch (error) {
-        console.error('OpenAI error:', error);
+        console.error('Gemini error:', error);
         
         if (error.message?.includes('rate limit') || error.message?.includes('429')) {
             res.status(429).json({
@@ -149,6 +158,33 @@ INSTEAD:
     }
 });
 
+app.post('/api/generate-image', rateLimiter, async (req, res) => {
+    const { futureSelf } = req.body;
+    
+    if (!futureSelf || !futureSelf.traits) {
+        return res.status(400).json({ error: 'Future self not defined' });
+    }
+    
+    const imagePrompt = `A photorealistic portrait of a person who is: ${futureSelf.name}. ${futureSelf.traits}. ${futureSelf.day || ''} 
+    
+Style: Inspirational, cinematic lighting, warm and confident expression, professional portrait photography style, high quality, 4K. The person looks successful, at peace, and embodies their best self. Not overly stylized - looks like a real achievable person.`;
+
+    try {
+        // Gemini doesn't have image generation yet, so we'll use a placeholder or error gracefully
+        res.status(503).json({
+            error: 'Image generation not available with Gemini',
+            message: 'Gemini API does not support image generation yet. This feature requires OpenAI DALL-E.'
+        });
+        
+    } catch (error) {
+        console.error('Image generation error:', error);
+        res.status(500).json({
+            error: 'Failed to generate image',
+            message: error.message
+        });
+    }
+});
+
 app.post('/api/reset', (req, res) => {
     const { userId } = req.body;
     conversations.delete(userId);
@@ -156,6 +192,11 @@ app.post('/api/reset', (req, res) => {
     res.json({ success: true });
 });
 
+// Explicitly serve index.html at root
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 app.listen(port, () => {
-    console.log(`Alter server running on port ${port} (OpenAI)`);
+    console.log(`Alter server running on port ${port} (Google Gemini)`);
 });

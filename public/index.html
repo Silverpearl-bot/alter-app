@@ -109,24 +109,31 @@
         }
         .icon-btn:hover { background: #e94560; }
         .chat-input-area {
-            display: flex; gap: 15px; padding: 25px 10px 10px;
-            border-top: 1px solid rgba(255,255,255,0.1); align-items: center;
+            display: flex; flex-direction: column; gap: 15px; padding: 25px 0 10px;
+            border-top: 1px solid rgba(255,255,255,0.1);
         }
         .chat-input {
-            flex: 1; padding: 20px 25px;
-            border: 2px solid rgba(233, 69, 96, 0.5); border-radius: 30px;
-            background: rgba(0,0,0,0.5); color: #fff; font-size: 20px;
-            min-height: 60px; font-weight: 500;
+            width: 100%; padding: 30px;
+            border: 4px solid #e94560; border-radius: 20px;
+            background: rgba(30,30,50,0.95); color: #ffffff !important; font-size: 24px;
+            min-height: 120px; font-weight: 500;
+            box-shadow: 0 6px 20px rgba(233, 69, 96, 0.3);
+            -webkit-text-fill-color: #ffffff !important;
+            caret-color: #ff6b6b;
         }
         .chat-input::placeholder {
-            color: rgba(255,255,255,0.6);
-            font-size: 18px;
+            color: rgba(180,180,180,0.8);
+            font-size: 22px;
         }
-        .chat-input:focus { outline: none; border-color: #e94560; }
+        .chat-input:focus { outline: none; border-color: #ff6b6b; }
+        .input-buttons-row {
+            display: flex; gap: 20px; justify-content: center;
+            margin-top: 10px;
+        }
         .mic-btn, .send-btn {
-            width: 60px; height: 60px; border-radius: 50%; border: none;
+            width: 70px; height: 70px; border-radius: 50%; border: none;
             color: white; cursor: pointer; display: flex;
-            align-items: center; justify-content: center; font-size: 1.4rem;
+            align-items: center; justify-content: center; font-size: 1.6rem;
             transition: all 0.2s;
         }
         .mic-btn { background: rgba(255,255,255,0.2); }
@@ -173,6 +180,37 @@
                 <button onclick="showDirectInput()">I'll write/speak it</button>
                 <button class="secondary-btn" onclick="startGuidedQuestions()">Ask me questions</button>
             </div>
+            
+            <div style="margin-top: 40px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <h3 style="color: #e94560; margin-bottom: 20px; text-align: center;">✨ Or choose an example to customize:</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">
+                    <button onclick="loadExample('leader')" style="margin: 0; padding: 15px 20px; background: rgba(76, 175, 80, 0.2); border: 2px solid #4CAF50; color: #4CAF50; border-radius: 15px; cursor: pointer; text-align: left; min-width: 150px;">
+                        <strong style="display: block; margin-bottom: 5px;">🎯 Confident Leader</strong>
+                        <span style="font-size: 12px; opacity: 0.8;">Executive who leads with clarity</span>
+                    </button>
+                    <button onclick="loadExample('creative')" style="margin: 0; padding: 15px 20px; background: rgba(156, 39, 176, 0.2); border: 2px solid #9C27B0; color: #9C27B0; border-radius: 15px; cursor: pointer; text-align: left; min-width: 150px;">
+                        <strong style="display: block; margin-bottom: 5px;">🎨 Creative Soul</strong>
+                        <span style="font-size: 12px; opacity: 0.8;">Artist living authentically</span>
+                    </button>
+                    <button onclick="loadExample('balanced')" style="margin: 0; padding: 15px 20px; background: rgba(33, 150, 243, 0.2); border: 2px solid #2196F3; color: #2196F3; border-radius: 15px; cursor: pointer; text-align: left; min-width: 150px;">
+                        <strong style="display: block; margin-bottom: 5px;">⚖️ Balanced Life</strong>
+                        <span style="font-size: 12px; opacity: 0.8;">Peaceful and present</span>
+                    </button>
+                    <button onclick="loadExample('entrepreneur')" style="margin: 0; padding: 15px 20px; background: rgba(255, 152, 0, 0.2); border: 2px solid #FF9800; color: #FF9800; border-radius: 15px; cursor: pointer; text-align: left; min-width: 150px;">
+                        <strong style="display: block; margin-bottom: 5px;">🚀 Entrepreneur</strong>
+                        <span style="font-size: 12px; opacity: 0.8;">Building something meaningful</span>
+                    </button>
+                    <button onclick="loadExample('healer')" style="margin: 0; padding: 15px 20px; background: rgba(0, 150, 136, 0.2); border: 2px solid #009688; color: #009688; border-radius: 15px; cursor: pointer; text-align: left; min-width: 150px;">
+                        <strong style="display: block; margin-bottom: 5px;">🌿 Healer</strong>
+                        <span style="font-size: 12px; opacity: 0.8;">Helping others, at peace</span>
+                    </button>
+                    <button onclick="loadExample('explorer')" style="margin: 0; padding: 15px 20px; background: rgba(233, 30, 99, 0.2); border: 2px solid #E91E63; color: #E91E63; border-radius: 15px; cursor: pointer; text-align: left; min-width: 150px;">
+                        <strong style="display: block; margin-bottom: 5px;">🌍 Explorer</strong>
+                        <span style="font-size: 12px; opacity: 0.8;">Adventurous and free</span>
+                    </button>
+                </div>
+            </div>
+            
             <div id="profilePicker"></div>
         </div>
         
@@ -232,9 +270,15 @@
         
         <div class="chat-section" id="chatSection">
             <div class="future-self-header">
-                <div class="future-self-avatar">✨</div>
+                <div class="future-self-avatar" id="futureAvatar">✨</div>
                 <div class="future-self-name" id="displayName">Your Future Self</div>
                 <div class="future-self-traits" id="displayTraits"></div>
+                <button onclick="generateFutureImage()" id="generateImageBtn" style="margin-top: 15px; padding: 12px 25px; font-size: 14px; background: linear-gradient(90deg, #9C27B0, #E91E63);">🎨 Visualize My Future Self</button>
+                <div id="imageLoading" style="display: none; margin-top: 10px; color: #e94560;">Creating your future self image... ⏳</div>
+                <div id="generatedImageContainer" style="display: none; margin-top: 15px;">
+                    <img id="generatedImage" style="max-width: 300px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);" />
+                    <p style="font-size: 12px; color: #888; margin-top: 8px;">This is an AI-generated visualization of your future self</p>
+                </div>
             </div>
             
             <div class="chat-messages" id="chatMessages">
@@ -253,9 +297,11 @@ What's on your mind?
             </div>
             
             <div class="chat-input-area">
-                <input type="text" class="chat-input" id="userInput" placeholder="Ask me anything... (or tap 🎤)" onkeypress="handleKeyPress(event)">
-                <button class="mic-btn" id="micBtn" onclick="toggleVoiceInput()">🎤</button>
-                <button class="send-btn" id="sendBtn" onclick="sendMessage()">→</button>
+                <textarea class="chat-input" id="userInput" placeholder="Ask me anything... (or tap 🎤 below)" onkeypress="handleKeyPress(event)" rows="3"></textarea>
+                <div class="input-buttons-row">
+                    <button class="mic-btn" id="micBtn" onclick="toggleVoiceInput()">🎤</button>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">→</button>
+                </div>
             </div>
             <div class="voice-hint" id="voiceHint">Tap 🎤 to speak your question</div>
             <div id="errorMessage" class="error-message"></div>
@@ -406,13 +452,22 @@ What's on your mind?
                     }
                 } else {
                     const input = document.getElementById('userInput');
+                    // Store base text when we start
+                    if (!input.getAttribute('data-base-text')) {
+                        input.setAttribute('data-base-text', input.value);
+                    }
+                    const baseText = input.getAttribute('data-base-text');
+                    
                     if (finalTranscript) {
-                        input.value = finalTranscript;
-                        document.getElementById('voiceHint').textContent = 'Press → to send';
+                        // Append final transcript to base, clear interim
+                        const newText = baseText + (baseText ? ' ' : '') + finalTranscript;
+                        input.value = newText;
+                        input.setAttribute('data-base-text', newText);
+                        document.getElementById('voiceHint').textContent = 'Tap 🎤 to add more, or press → to send';
                         stopVoiceInput();
                     } else if (interimTranscript) {
-                        input.value = interimTranscript;
-                        document.getElementById('voiceHint').textContent = 'Listening...';
+                        // Only show interim in hint, don't add to input
+                        document.getElementById('voiceHint').textContent = 'Hearing: ' + interimTranscript;
                     }
                 }
             };
@@ -435,13 +490,20 @@ What's on your mind?
         
         function toggleVoiceInput() {
             if (!recognition) { alert('Voice not supported. Try Chrome/Safari.'); return; }
-            if (isRecording && !currentVoiceField) { stopVoiceInput(); }
+            if (isRecording && !currentVoiceField) { 
+                // Stop recording and keep what we have
+                stopVoiceInput(); 
+                document.getElementById('voiceHint').textContent = 'Tap 🎤 to add more';
+            }
             else {
                 stopVoiceInput();
                 currentVoiceField = null;
                 isRecording = true;
+                // Store current text as base before starting
+                const input = document.getElementById('userInput');
+                input.setAttribute('data-base-text', input.value);
                 document.getElementById('micBtn').classList.add('recording');
-                document.getElementById('voiceHint').textContent = 'Listening...';
+                document.getElementById('voiceHint').textContent = 'Listening... (tap 🎤 again to stop)';
                 recognition.start();
             }
         }
@@ -490,6 +552,53 @@ What's on your mind?
             { id: 'obstacle', text: "What have you figured out that worried you before?" },
             { id: 'essence', text: "In one sentence, who is this person?" }
         ];
+        
+        const examples = {
+            leader: {
+                name: "Confident Leader",
+                traits: "A decisive executive who leads with clarity and empathy. Financially secure. Calm under pressure. Deeply respected by my team. I speak my truth without apologizing.",
+                day: "I wake up at 6am feeling energized. I lead morning meetings with confidence, make important decisions without second-guessing myself, have lunch with my team where I actually listen, and end the day feeling accomplished. I'm present with my family in the evenings."
+            },
+            creative: {
+                name: "Creative Soul",
+                traits: "An artist living authentically. Financially stable through my craft. I express myself freely without fear of judgment. My creativity flows naturally. I surround myself with inspiring people.",
+                day: "I wake up excited to create. I spend mornings in deep creative work, afternoons connecting with other artists or teaching, evenings experiencing art and beauty. I feel alive and true to myself every day."
+            },
+            balanced: {
+                name: "Balanced & Peaceful",
+                traits: "Someone who has found inner peace. Healthy boundaries. Quality time with loved ones. Financial security without obsession. I move through life with grace and presence.",
+                day: "I start the day with meditation or movement. I work on things that matter but don't overwork. I have meaningful conversations, healthy meals, and quality time with people I love. I sleep well knowing I lived intentionally."
+            },
+            entrepreneur: {
+                name: "Impact Entrepreneur",
+                traits: "Building something that helps people. Financially thriving. Resilient through failure. Clear vision. I create value and solve real problems while staying true to my values.",
+                day: "I wake up driven by my mission. I tackle hard problems with creativity, lead my small but mighty team, learn from setbacks quickly, and celebrate small wins. I feel like I'm making a dent in the universe."
+            },
+            healer: {
+                name: "Compassionate Healer",
+                traits: "Helping others heal and grow. Emotionally grounded. Financially comfortable. Deeply connected to my purpose. I bring light to people's lives while taking care of myself.",
+                day: "I serve others through my work - whether therapy, teaching, or care. I take time to recharge. I move with intention. I feel the impact I'm making and it sustains me. My cup is full enough to pour into others."
+            },
+            explorer: {
+                name: "Free Explorer",
+                traits: "Living adventurously and authentically. Location independent. Financially free. Open to new experiences. I don't wait for 'someday' - I live now.",
+                day: "I wake up somewhere interesting. I work remotely on projects I care about. I explore, meet fascinating people, try new things. I have freedom and I'm not wasting it. Every day feels like an adventure."
+            }
+        };
+        
+        function loadExample(type) {
+            const ex = examples[type];
+            if (!ex) return;
+            
+            futureSelf = { ...ex };
+            document.getElementById('futureName').value = ex.name;
+            document.getElementById('futureTraits').value = ex.traits;
+            document.getElementById('futureDay').value = ex.day;
+            
+            // Show the direct input section
+            document.getElementById('choiceSection').classList.add('hidden');
+            document.getElementById('directSection').classList.remove('hidden');
+        }
         
         function showDirectInput() {
             document.getElementById('choiceSection').classList.add('hidden');
@@ -658,6 +767,48 @@ What's on your mind?
                 try { await fetch('/api/reset', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({userId}) }); } catch(e){}
                 clearSavedData();
                 location.reload();
+            }
+        }
+        
+        async function generateFutureImage() {
+            const btn = document.getElementById('generateImageBtn');
+            const loading = document.getElementById('imageLoading');
+            const container = document.getElementById('generatedImageContainer');
+            const img = document.getElementById('generatedImage');
+            
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+            loading.style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/generate-image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        futureSelf: futureSelf
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.imageUrl) {
+                    img.src = data.imageUrl;
+                    container.style.display = 'block';
+                    // Replace avatar with generated image
+                    const avatar = document.getElementById('futureAvatar');
+                    avatar.innerHTML = `<img src="${data.imageUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                } else {
+                    alert('Failed to generate image. Try again!');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to generate image. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🎨 Visualize My Future Self';
+                loading.style.display = 'none';
             }
         }
         
